@@ -42,7 +42,6 @@ Crie **`.env.local`** (para o Next) e **`.env`** (para o Prisma CLI), copiando o
 
 ```env
 DATABASE_URL="postgresql://kanban:kanban@localhost:5432/kanban?schema=public"
-DIRECT_URL="postgresql://kanban:kanban@localhost:5432/kanban?schema=public"
 ```
 
 - **Clerk (obrigatório para login/organizações)**
@@ -108,7 +107,7 @@ Quando você cria um banco no Vercel Postgres, a Vercel injeta várias variávei
 As mais importantes para Prisma são:
 
 - **`DATABASE_URL`**: use o valor de **`POSTGRES_PRISMA_URL`** (pooling/pgbouncer)
-- **`DIRECT_URL`**: use o valor de **`POSTGRES_URL_NON_POOLING`** (conexão direta, usada por migrations)
+- **`DIRECT_URL`**: recomendado (use o valor de **`POSTGRES_URL_NON_POOLING`**) caso você queira rodar migrations com conexão direta. *(Opcional neste projeto)*
 
 > Observação (Vercel + Clerk): se você ver `Missing publishableKey` com `MIDDLEWARE_INVOCATION_FAILED`,
 > adicione também a env var **`CLERK_PUBLISHABLE_KEY`** (mesmo valor do `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`).
