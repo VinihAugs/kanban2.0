@@ -1,13 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
 const isPublicRoute = createRouteMatcher(["/", "/api/webhook", "/api/webhook(.*)"]);
 const isAuthRoute = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)"]);
 const isOrgSelectionRoute = createRouteMatcher(["/select-org(.*)"]);
 
-export default clerkMiddleware(
+const clerk = clerkMiddleware(
   async (auth, req) => {
-  const { userId, orgId } = await auth();
+    const { userId, orgId } = await auth();
 
   // Rotas públicas e rotas de autenticação do Clerk não devem ser "protegidas" pelo middleware
   const allowUnauthenticated = isPublicRoute(req) || isAuthRoute(req);
@@ -45,6 +45,26 @@ export default clerkMiddleware(
     secretKey: process.env.CLERK_SECRET_KEY,
   }
 );
+
+export default function middleware(req: NextRequest, event: any) {
+  // Evita 500 no Edge quando env vars não foram injetadas no deployment (causa comum do MIDDLEWARE_INVOCATION_FAILED)
+  const publishableKey =
+    process.env.CLERK_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+  const secretKey = process.env.CLERK_SECRET_KEY;
+
+  if (!publishableKey || !secretKey) {
+    console.error("[middleware] Missing Clerk keys in Edge runtime", {
+      hasPublishableKey: Boolean(publishableKey),
+      hasSecretKey: Boolean(secretKey),
+    });
+
+    // Degradação graciosa: não bloqueia o site inteiro com 500
+    return NextResponse.next();
+  }
+
+  return clerk(req, event);
+}
 
 export const config = {
   matcher: ["/((?!.+\\.[\\w]+$|_next).*)", "/", "/(api|trpc)(.*)"],
