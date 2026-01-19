@@ -1,22 +1,24 @@
-import { auth } from "@clerk/nextjs";
-import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
+import { NextRequest, NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
 
 export async function GET(
-  req: Request,
-  { params }: { params: { cardId: string } }
+  req: NextRequest,
+  { params }: { params: Promise<{ cardId: string }> }
 ) {
   try {
-    const { userId, orgId } = auth();
+    const { userId, orgId } = await auth();
 
     if (!userId || !orgId) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
+    const { cardId } = await params;
+
     const card = await db.card.findUnique({
       where: {
-        id: params.cardId,
+        id: cardId,
         list: {
           board: {
             orgId,

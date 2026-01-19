@@ -7,6 +7,7 @@ import {
   useRef, 
   ElementRef, 
   KeyboardEventHandler,
+  RefObject,
 } from "react";
 import { useParams } from "next/navigation";
 import { useOnClickOutside, useEventListener } from "usehooks-ts";
@@ -49,7 +50,7 @@ export const CardForm = forwardRef<HTMLTextAreaElement, CardFormProps>(({
     }
   };
 
-  useOnClickOutside(formRef, disableEditing);
+  useOnClickOutside(formRef as unknown as RefObject<HTMLElement>, disableEditing);
   useEventListener("keydown", onKeyDown);
 
   const onTextareakeyDown: KeyboardEventHandler<HTMLTextAreaElement> = (e) => {

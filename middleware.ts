@@ -1,35 +1,41 @@
 import { NextResponse } from "next/server";
-import { authMiddleware, redirectToSignIn } from "@clerk/nextjs";
- 
-// This example protects all routes including api/trpc routes
-// Please edit this to allow other routes to be public as needed.
-// See https://clerk.com/docs/references/nextjs/auth-middleware for more information about configuring your Middleware
-export default authMiddleware({
-  publicRoutes: ["/", "/api/webhook"],
-  afterAuth(auth, req) {
-    if (auth.userId && auth.isPublicRoute) {
-      let path = "/select-org";
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-      if (auth.orgId) {
-        path = `/organization/${auth.orgId}`;
-      }
+const isPublicRoute = createRouteMatcher(["/", "/api/webhook", "/api/webhook(.*)"]);
+const isAuthRoute = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)"]);
+const isOrgSelectionRoute = createRouteMatcher(["/select-org(.*)"]);
 
-      const orgSelection = new URL(path, req.url);
-      return NextResponse.redirect(orgSelection);
+export default clerkMiddleware(async (auth, req) => {
+  const { userId, orgId } = await auth();
+
+  // Rotas públicas e rotas de autenticação do Clerk não devem ser "protegidas" pelo middleware
+  const allowUnauthenticated = isPublicRoute(req) || isAuthRoute(req);
+
+  // Se o usuário já está logado e acessa uma rota pública/auth, redireciona para a org (ou seleção de org)
+  if (userId && allowUnauthenticated) {
+    let path = "/select-org";
+
+    if (orgId) {
+      path = `/organization/${orgId}`;
     }
 
-    if (!auth.userId && !auth.isPublicRoute) {
-      return redirectToSignIn({ returnBackUrl: req.url });
-    }
+    return NextResponse.redirect(new URL(path, req.url));
+  }
 
-    if (auth.userId && !auth.orgId && req.nextUrl.pathname !== "/select-org") {
-      const orgSelection = new URL("/select-org", req.url);
-      return NextResponse.redirect(orgSelection);
-    }
+  // Deixa rotas públicas/auth seguirem sem proteção
+  if (allowUnauthenticated) {
+    return NextResponse.next();
+  }
+
+  // Protege todo o resto
+  await auth.protect();
+
+  // Garante seleção de organização antes de acessar dashboard
+  if (!orgId && !isOrgSelectionRoute(req)) {
+    return NextResponse.redirect(new URL("/select-org", req.url));
   }
 });
- 
+
 export const config = {
-  matcher: ['/((?!.+\\.[\\w]+$|_next).*)', '/', '/(api|trpc)(.*)'],
+  matcher: ["/((?!.+\\.[\\w]+$|_next).*)", "/", "/(api|trpc)(.*)"],
 };
- 

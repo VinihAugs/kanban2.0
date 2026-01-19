@@ -3,11 +3,12 @@ import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 
 export async function POST(req: Request) {
+  const stripe = getStripe();
   const body = await req.text();
-  const signature = headers().get("Stripe-Signature") as string;
+  const signature = (await headers()).get("Stripe-Signature") as string;
 
   let event: Stripe.Event;
 
@@ -24,13 +25,17 @@ export async function POST(req: Request) {
   const session = event.data.object as Stripe.Checkout.Session;
 
   if (event.type === "checkout.session.completed") {
-    const subscription = await stripe.subscriptions.retrieve(
+    const subscription = (await stripe.subscriptions.retrieve(
       session.subscription as string
-    );
+    )) as unknown as Stripe.Subscription;
 
     if (!session?.metadata?.orgId) {
       return new NextResponse("Org ID is required", { status: 400 });
     }
+
+    const currentPeriodEnd = (subscription as any).current_period_end as
+      | number
+      | undefined;
 
     await db.orgSubscription.create({
       data: {
@@ -38,17 +43,21 @@ export async function POST(req: Request) {
         stripeSubscriptionId: subscription.id,
         stripeCustomerId: subscription.customer as string,
         stripePriceId: subscription.items.data[0].price.id,
-        stripeCurrentPeriodEnd: new Date(
-          subscription.current_period_end * 1000
-        ),
+        stripeCurrentPeriodEnd: currentPeriodEnd
+          ? new Date(currentPeriodEnd * 1000)
+          : null,
       },
     });
   }
 
   if (event.type === "invoice.payment_succeeded") {
-    const subscription = await stripe.subscriptions.retrieve(
+    const subscription = (await stripe.subscriptions.retrieve(
       session.subscription as string
-    );
+    )) as unknown as Stripe.Subscription;
+
+    const currentPeriodEnd = (subscription as any).current_period_end as
+      | number
+      | undefined;
 
     await db.orgSubscription.update({
       where: {
@@ -56,9 +65,9 @@ export async function POST(req: Request) {
       },
       data: {
         stripePriceId: subscription.items.data[0].price.id,
-        stripeCurrentPeriodEnd: new Date(
-          subscription.current_period_end * 1000,
-        ),
+        stripeCurrentPeriodEnd: currentPeriodEnd
+          ? new Date(currentPeriodEnd * 1000)
+          : null,
       },
     });
   }

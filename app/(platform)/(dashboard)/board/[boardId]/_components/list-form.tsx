@@ -3,7 +3,7 @@
 import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { useState, useRef, ElementRef } from "react";
+import { useState, useRef, ElementRef, RefObject } from "react";
 import { useEventListener, useOnClickOutside } from "usehooks-ts";
 
 import { useAction } from "@/hooks/use-action";
@@ -52,7 +52,7 @@ export const ListForm = () => {
   };
 
   useEventListener("keydown", onKeyDown);
-  useOnClickOutside(formRef, disableEditing);
+  useOnClickOutside(formRef as unknown as RefObject<HTMLElement>, disableEditing);
 
   const onSubmit = (formData: FormData) => {
     const title = formData.get("title") as string;

@@ -1,6 +1,6 @@
 "use server";
 
-import { auth, currentUser } from "@clerk/nextjs";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { ACTION, ENTITY_TYPE } from "@prisma/client";
 
@@ -12,11 +12,12 @@ import { StripeRedirect } from "./schema";
 import { InputType, ReturnType } from "./types";
 
 import { absoluteUrl } from "@/lib/utils";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 
 const handler = async (data: InputType): Promise<ReturnType> => {
-  const { userId, orgId } = auth();
+  const { userId, orgId } = await auth();
   const user = await currentUser();
+  const stripe = getStripe();
 
   if (!userId || !orgId || !user) {
     return {

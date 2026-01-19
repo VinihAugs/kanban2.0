@@ -1,97 +1,135 @@
-<h1>Task Tracker </h1>
+## Kanban 2.0 (Task Tracker)
 
-Trabalho da materia de laboratorio de engenharia de software utilizando as tecnologias:
-  - Next.js 14
-  - Server Actions
-  - React
-  - Prisma
-  - Stripe
-  - Tailwind
-  - MySQL
+Projeto de Kanban/Task Tracker feito para a faculdade, com autenticação e organizações (workspaces), boards, listas, cards, logs de atividade, imagens do Unsplash e (opcional) assinatura via Stripe.
 
-<h2>Video Apresentação</h2>
+### Stack
+- **Next.js (App Router)** + **Server Actions**
+- **React**
+- **Prisma**
+- **MySQL**
+- **TailwindCSS**
+- **Clerk** (auth + organizações)
+- **Stripe** (opcional)
+- **Unsplash** (opcional)
 
-https://github.com/mth-prog/kanban/assets/53189625/821ef2b2-7606-49b8-8fc8-e10589732d51
+---
 
+## Rodando localmente (com MySQL no Docker)
 
-<h2>Características principais:</h2>
+### Pré-requisitos
+- **Node.js** (recomendado: LTS)
+- **Docker + Docker Compose**
 
+### 1) Instalar dependências
 
-- Autenticação
-- Organizações/espaços de trabalho
-- Criação de quadro
-- API Unsplash para lindas imagens de capa aleatórias
-- Registro de atividades para toda a organização
-- Renomear e excluir quadro
-- Criação de lista
-- Renomear lista, excluir, arrastar e soltar, reordenar e copiar
-- Criação de cartão
-- Descrição do cartão, renomear, excluir, arrastar e soltar, reordenar e copiar
-- Registro de atividades do cartão
-- Limite do conselho para cada organização
-- Assinatura Stripe para cada organização para desbloquear painéis ilimitados
-- Página de destino
-- Banco de dados MySQL
-- Prisma ORM
-- shadcnUI e TailwindCSS
-
-<h2>Pré requisitos</h2>
-<strong>Versão do Node 18.x.x</strong>
-
-<h2>Clone do repositorio</h2>
-
-```
-git clone https://github.com/mth-prog/kanban.git
-```
-
-<h2>Instalar os packages</h2>
-
-```
+```bash
 npm i
 ```
 
-<h2>Setup .env file</h2>
+### 2) Subir o MySQL local
 
-```SQL
+```bash
+npm run db:up
+```
+
+### 3) Configurar variáveis de ambiente
+
+Este repositório tem um template: **`env.example.txt`**.
+
+Crie **`.env.local`** (para o Next) e **`.env`** (para o Prisma CLI), copiando o template e preenchendo:
+
+- **Banco (Docker local)**
+
+```env
+DATABASE_URL="mysql://kanban:kanban@localhost:3306/kanban"
+```
+
+- **Clerk (obrigatório para login/organizações)**
+
+```env
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
 CLERK_SECRET_KEY=
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=
-NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=
-NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/select-org
+NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/select-org
+```
 
-DATABASE_URL=
+- **Unsplash (opcional)**
 
+```env
 NEXT_PUBLIC_UNSPLASH_ACCESS_KEY=
+```
 
+- **Stripe (opcional)**
+
+```env
 STRIPE_API_KEY=
-
-NEXT_PUBLIC_APP_URL=
-
 STRIPE_WEBHOOK_SECRET=
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-<h2>Setup Prisma</h2>
-Adicionar o MySQL Database (Você usa o PlanetScale)
+> Dica: sem as chaves do Clerk, você verá mensagens como **“Clerk is in keyless mode”** no desenvolvimento.
 
-```
-npx prisma generate
-npx prisma db push
-```
-<h2>Para iniciar o app</h2>
+### 4) Criar/atualizar tabelas no banco (Prisma)
 
+Use o script que já carrega `.env.local` e `.env` automaticamente:
+
+```bash
+npm run prisma:push
 ```
+
+### 5) Rodar o app
+
+```bash
 npm run dev
 ```
 
-<h2>Comandos disponíveis</h2>
+---
 
-Executando comandos com npm`npm run [command]`
+## Clerk (Auth + Organizações) — checklist importante
 
+### Invite levando para `*.accounts.dev` e não voltando para `localhost`
+Se ao aceitar um convite o Clerk abrir uma tela dizendo que **não consegue redirecionar para sua aplicação**, você precisa permitir redirects/origins no **Clerk Dashboard**:
 
-|comando|descrição|
-|---|---|
-|  `dev` | Inicia uma instância de desenvolvimento do aplicativo  |
+- **Allowed redirect URLs**: `http://localhost:3000/*`
+- **Allowed origins**: `http://localhost:3000`
 
-*atualizações necessarias para utilização do projeto*
-*A
+---
+
+## Deploy (Vercel)
+- Configure as **Environment Variables** na Vercel (as mesmas do `.env.local`).
+- Use um **MySQL externo** acessível pela Vercel (não `localhost`).
+- Configure o **Stripe Webhook** apontando para: `/api/webhook`.
+
+---
+
+## Scripts úteis
+- `npm run db:up`: sobe o MySQL do Docker
+- `npm run db:down`: derruba o MySQL do Docker
+- `npm run prisma:push`: aplica o schema no banco (carrega `.env.local` e `.env`)
+- `npm run build`: build de produção
+
+---
+
+## Publicar no GitHub (kanban2.0)
+
+…or create a new repository on the command line
+
+```bash
+echo \"# kanban2.0\" >> README.md
+git init
+git add README.md
+git commit -m \"first commit\"
+git branch -M main
+git remote add origin https://github.com/VinihAugs/kanban2.0.git
+git push -u origin main
+```
+
+…or push an existing repository from the command line
+
+```bash
+git remote add origin https://github.com/VinihAugs/kanban2.0.git
+git branch -M main
+git push -u origin main
+```
