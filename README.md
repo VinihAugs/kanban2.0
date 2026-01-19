@@ -110,6 +110,9 @@ As mais importantes para Prisma são:
 - **`DATABASE_URL`**: use o valor de **`POSTGRES_PRISMA_URL`** (pooling/pgbouncer)
 - **`DIRECT_URL`**: use o valor de **`POSTGRES_URL_NON_POOLING`** (conexão direta, usada por migrations)
 
+> Observação (Vercel + Clerk): se você ver `Missing publishableKey` com `MIDDLEWARE_INVOCATION_FAILED`,
+> adicione também a env var **`CLERK_PUBLISHABLE_KEY`** (mesmo valor do `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`).
+
 Depois rode o deploy normalmente — a Vercel executa o build, e você pode rodar migrations com:
 `npm run prisma:migrate:deploy` (em ambiente de CI/preview/prod, se você escolher usar migrations).
 

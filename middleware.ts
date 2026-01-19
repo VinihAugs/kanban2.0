@@ -5,7 +5,8 @@ const isPublicRoute = createRouteMatcher(["/", "/api/webhook", "/api/webhook(.*)
 const isAuthRoute = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)"]);
 const isOrgSelectionRoute = createRouteMatcher(["/select-org(.*)"]);
 
-export default clerkMiddleware(async (auth, req) => {
+export default clerkMiddleware(
+  async (auth, req) => {
   const { userId, orgId } = await auth();
 
   // Rotas públicas e rotas de autenticação do Clerk não devem ser "protegidas" pelo middleware
@@ -34,7 +35,16 @@ export default clerkMiddleware(async (auth, req) => {
   if (!orgId && !isOrgSelectionRoute(req)) {
     return NextResponse.redirect(new URL("/select-org", req.url));
   }
-});
+  },
+  {
+    // Workaround para ambientes onde `NEXT_PUBLIC_*` não é exposto no Edge/Middleware.
+    // Configure CLERK_PUBLISHABLE_KEY na Vercel com o mesmo valor do publishable key (pk_...).
+    publishableKey:
+      process.env.CLERK_PUBLISHABLE_KEY ||
+      process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+    secretKey: process.env.CLERK_SECRET_KEY,
+  }
+);
 
 export const config = {
   matcher: ["/((?!.+\\.[\\w]+$|_next).*)", "/", "/(api|trpc)(.*)"],
