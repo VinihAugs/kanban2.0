@@ -6,7 +6,7 @@ Projeto de Kanban/Task Tracker feito para a faculdade, com autenticação e orga
 - **Next.js (App Router)** + **Server Actions**
 - **React**
 - **Prisma**
-- **MySQL**
+- **PostgreSQL (Vercel Postgres)**
 - **TailwindCSS**
 - **Clerk** (auth + organizações)
 - **Stripe** (opcional)
@@ -14,7 +14,7 @@ Projeto de Kanban/Task Tracker feito para a faculdade, com autenticação e orga
 
 ---
 
-## Rodando localmente (com MySQL no Docker)
+## Rodando localmente (com Postgres no Docker)
 
 ### Pré-requisitos
 - **Node.js** (recomendado: LTS)
@@ -26,7 +26,7 @@ Projeto de Kanban/Task Tracker feito para a faculdade, com autenticação e orga
 npm i
 ```
 
-### 2) Subir o MySQL local
+### 2) Subir o Postgres local
 
 ```bash
 npm run db:up
@@ -41,7 +41,8 @@ Crie **`.env.local`** (para o Next) e **`.env`** (para o Prisma CLI), copiando o
 - **Banco (Docker local)**
 
 ```env
-DATABASE_URL="mysql://kanban:kanban@localhost:3306/kanban"
+DATABASE_URL="postgresql://kanban:kanban@localhost:5432/kanban?schema=public"
+DIRECT_URL="postgresql://kanban:kanban@localhost:5432/kanban?schema=public"
 ```
 
 - **Clerk (obrigatório para login/organizações)**
@@ -99,15 +100,27 @@ Se ao aceitar um convite o Clerk abrir uma tela dizendo que **não consegue redi
 
 ## Deploy (Vercel)
 - Configure as **Environment Variables** na Vercel (as mesmas do `.env.local`).
-- Use um **MySQL externo** acessível pela Vercel (não `localhost`).
+- Use **Vercel Postgres** (recomendado) e conecte o Prisma pelas variáveis corretas.
 - Configure o **Stripe Webhook** apontando para: `/api/webhook`.
+
+### Vercel Postgres + Prisma (env vars)
+Quando você cria um banco no Vercel Postgres, a Vercel injeta várias variáveis.
+As mais importantes para Prisma são:
+
+- **`DATABASE_URL`**: use o valor de **`POSTGRES_PRISMA_URL`** (pooling/pgbouncer)
+- **`DIRECT_URL`**: use o valor de **`POSTGRES_URL_NON_POOLING`** (conexão direta, usada por migrations)
+
+Depois rode o deploy normalmente — a Vercel executa o build, e você pode rodar migrations com:
+`npm run prisma:migrate:deploy` (em ambiente de CI/preview/prod, se você escolher usar migrations).
 
 ---
 
 ## Scripts úteis
-- `npm run db:up`: sobe o MySQL do Docker
+- `npm run db:up`: sobe o Postgres do Docker
 - `npm run db:down`: derruba o MySQL do Docker
 - `npm run prisma:push`: aplica o schema no banco (carrega `.env.local` e `.env`)
+- `npm run prisma:migrate:dev`: cria/aplica migrations em dev
+- `npm run prisma:migrate:deploy`: aplica migrations (CI/produção)
 - `npm run build`: build de produção
 
 ---
