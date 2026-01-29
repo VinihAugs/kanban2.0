@@ -79,9 +79,9 @@ export const Description = ({
 
   return (
     <div className="flex items-start gap-x-3 w-full">
-      <AlignLeft className="h-5 w-5 mt-0.5 text-muted-foreground" />
+      <AlignLeft className="h-5 w-5 mt-0.5 text-neutral-700" />
       <div className="w-full">
-        <p className="font-semibold text-foreground mb-2">
+        <p className="font-semibold text-neutral-700 mb-2">
           Descrição
         </p>
         {isEditing ? (
@@ -116,14 +116,14 @@ export const Description = ({
           <div
             onClick={enableEditing}
             role="button"
-            className="min-h-[78px] bg-muted text-sm font-medium py-3 px-3.5 rounded-md text-foreground"
+            className="min-h-[78px] bg-neutral-100 text-sm font-medium py-3 px-3.5 rounded-md text-neutral-800"
           >
             {data.description ? (
               <span className="whitespace-pre-wrap break-words">
                 {data.description}
               </span>
             ) : (
-              <span className="text-muted-foreground">
+              <span className="text-neutral-500">
                 Adicione uma descrição mais detalhada...
               </span>
             )}
@@ -137,10 +137,10 @@ export const Description = ({
 Description.Skeleton = function DescriptionSkeleton() {
   return (
     <div className="flex items-start gap-x-3 w-full">
-      <Skeleton className="h-6 w-6 bg-muted" />
+      <Skeleton className="h-6 w-6 bg-neutral-200" />
       <div className="w-full">
-        <Skeleton className="w-24 h-6 mb-2 bg-muted" />
-        <Skeleton className="w-full h-[78px] bg-muted" />
+        <Skeleton className="w-24 h-6 mb-2 bg-neutral-200" />
+        <Skeleton className="w-full h-[78px] bg-neutral-200" />
       </div>
     </div>
   );

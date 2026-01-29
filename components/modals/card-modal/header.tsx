@@ -65,7 +65,7 @@ export const Header = ({
 
   return (
     <div className="flex items-start gap-x-3 mb-6 w-full">
-      <Layout className="h-5 w-5 mt-1 text-muted-foreground" />
+      <Layout className="h-5 w-5 mt-1 text-neutral-700" />
       <div className="w-full">
         <form action={onSubmit}>
           <FormInput
@@ -73,11 +73,11 @@ export const Header = ({
             onBlur={onBlur}
             id="title"
             defaultValue={title}
-            className="font-semibold text-xl px-1 text-foreground bg-transparent border-transparent relative -left-1.5 w-[95%] focus-visible:bg-background focus-visible:border-input mb-0.5 truncate"
+            className="font-semibold text-xl px-1 text-neutral-900 bg-transparent border-transparent relative -left-1.5 w-[95%] focus-visible:bg-white focus-visible:border-neutral-300 mb-0.5 truncate"
           />
         </form>
-        <p className="text-sm text-muted-foreground">
-        na lista <span className="underline">{data.list.title}</span>
+        <p className="text-sm text-neutral-600">
+          na lista <span className="underline">{data.list.title}</span>
         </p>
       </div>
     </div>
@@ -87,10 +87,10 @@ export const Header = ({
 Header.Skeleton = function HeaderSkeleton() {
   return (
     <div className="flex items-start gap-x-3 mb-6">
-      <Skeleton className="h-6 w-6 mt-1 bg-muted" />
+      <Skeleton className="h-6 w-6 mt-1 bg-neutral-200" />
       <div>
-        <Skeleton className="w-24 h-6 mb-1 bg-muted" />
-        <Skeleton className="w-12 h-4 bg-muted" />
+        <Skeleton className="w-24 h-6 mb-1 bg-neutral-200" />
+        <Skeleton className="w-12 h-4 bg-neutral-200" />
       </div>
     </div>
   );

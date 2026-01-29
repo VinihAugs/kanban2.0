@@ -33,7 +33,10 @@ export const CardModal = () => {
       open={isOpen}
       onOpenChange={onClose}
     >
-      <DialogContent>
+      <DialogContent
+        // Não depender de dark/light mode nem de tokens CSS: modal sempre legível.
+        className="bg-white text-neutral-900 border-neutral-200 dark:bg-white dark:text-neutral-900 dark:border-neutral-200"
+      >
         {!cardData
           ? <Header.Skeleton />
           : <Header data={cardData} />
